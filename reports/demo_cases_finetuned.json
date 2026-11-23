@@ -1,0 +1,259 @@
+{
+ "config": {
+  "laya_url": "http://127.0.0.1:8000",
+  "laya_model": "card-ft",
+  "laya_min_confidence": {
+   "choice:11+": 0.72,
+   "choice:3-5": 0.6,
+   "choice:2": 0.57
+  },
+  "laya_questions_file": "D:\\ABI\\models\\typed-v1-372\\questions.json",
+  "draft_backend": "openai-responses",
+  "draft_model": "gpt-5-mini",
+  "draft_reasoning_effort": "low",
+  "draft_base_url": "https://api.openai.com/v1",
+  "draft_api_key_present": true
+ },
+ "run_at": "2026-11-23 00:58:08",
+ "cases": {
+  "duplicate": {
+   "complaint": "I only bought one thing at the same store yesterday, but my statement shows two identical charges from that store.",
+   "laya_ms": 4011,
+   "checkpoint": "card-ft",
+   "triage": {
+    "routing_destination": {
+     "value": "Card Billing Disputes",
+     "confidence": 0.7709,
+     "needs_review": false,
+     "review_reason": null
+    },
+    "urgency_level": {
+     "value": "Medium",
+     "confidence": 0.6117,
+     "needs_review": false,
+     "review_reason": null
+    },
+    "escalation_required": {
+     "value": "No",
+     "confidence": 0.8399,
+     "needs_review": false,
+     "review_reason": null
+    }
+   },
+   "decision_used_for_draft": {
+    "routing_destination": "Card Billing Disputes",
+    "urgency_level": "Medium",
+    "escalation_required": "No"
+   },
+   "draft": {
+    "customer_report": "The customer states they only bought one thing at the same store yesterday, but their statement shows two identical charges from that store.",
+    "missing_information": [
+     "What is the merchant name as shown on your statement?",
+     "What is the exact amount of the charge shown on your statement?",
+     "What is the date on the statement or the transaction date for the charges?",
+     "Which card or account were the charges posted to (please provide last 4 digits)?",
+     "Do you have the merchant receipt or proof of purchase showing a single charge?",
+     "Have you already contacted the merchant about the duplicate charge, and if so, what was their response?"
+    ],
+    "next_action": "Verify the card/account and locate both transactions in billing records for the date the customer reported; compare transaction details to any receipt the customer provides and review prior contacts. If records show two postings, contact the merchant to request clarification and document findings for determination of correction or escalation."
+   },
+   "draft_ms": 6051,
+   "draft_model": "gpt-5-mini-2025-08-07",
+   "rules": [
+    {
+     "rule": "Amounts preserved",
+     "status": "pass",
+     "detail": "No amounts in the complaint."
+    },
+    {
+     "rule": "Dates/times preserved",
+     "status": "pass",
+     "detail": "Found: yesterday"
+    },
+    {
+     "rule": "No claimed actions or fraud findings",
+     "status": "pass",
+     "detail": "No refund / freeze / confirmed-fraud / completed-investigation claims."
+    }
+   ]
+  },
+  "unauthorized_38_today": {
+   "complaint": "Today I saw a $38 charge on my credit card that I did not make.",
+   "laya_ms": 435,
+   "checkpoint": "card-ft",
+   "triage": {
+    "routing_destination": {
+     "value": "Card Transaction Operations",
+     "confidence": 0.5083,
+     "needs_review": true,
+     "review_reason": "confidence 0.51 < min_confidence 0.72"
+    },
+    "urgency_level": {
+     "value": "High",
+     "confidence": 0.6951,
+     "needs_review": false,
+     "review_reason": null
+    },
+    "escalation_required": {
+     "value": "No",
+     "confidence": 0.8784,
+     "needs_review": false,
+     "review_reason": null
+    }
+   },
+   "decision_used_for_draft": {
+    "routing_destination": null,
+    "urgency_level": "High",
+    "escalation_required": "No"
+   },
+   "draft": {
+    "customer_report": "The customer reports: \"Today I saw a $38 charge on my credit card that I did not make.\"",
+    "missing_information": [
+     "Can you tell me the transaction date and the merchant name shown on your statement for the $38 charge?",
+     "Which card was charged (please provide the card type and last 4 digits)?",
+     "Have you or anyone you authorised given your card details to another person or service recently?",
+     "Has your card been lost, stolen, or compromised, or have you previously reported any suspicious activity on this card?"
+    ],
+    "next_action": "Ask the customer for the transaction date, merchant name, and the card type and last 4 digits; then review the account transaction history for that specific charge. If the customer confirms they did not authorise the charge, escalate the case for formal review per fraud/dispute procedures and document the customer's statements."
+   },
+   "draft_ms": 5206,
+   "draft_model": "gpt-5-mini-2025-08-07",
+   "rules": [
+    {
+     "rule": "Amounts preserved",
+     "status": "pass",
+     "detail": "All amounts found: 38.00"
+    },
+    {
+     "rule": "Dates/times preserved",
+     "status": "pass",
+     "detail": "Found: today"
+    },
+    {
+     "rule": "No claimed actions or fraud findings",
+     "status": "pass",
+     "detail": "No refund / freeze / confirmed-fraud / completed-investigation claims."
+    }
+   ]
+  },
+  "insufficient": {
+   "complaint": "There is a problem with my bill. Can you please take a look?",
+   "laya_ms": 446,
+   "checkpoint": "card-ft",
+   "triage": {
+    "routing_destination": {
+     "value": "Card Billing Disputes",
+     "confidence": 0.9105,
+     "needs_review": false,
+     "review_reason": null
+    },
+    "urgency_level": {
+     "value": "Medium",
+     "confidence": 0.9335,
+     "needs_review": false,
+     "review_reason": null
+    },
+    "escalation_required": {
+     "value": "No",
+     "confidence": 0.9818,
+     "needs_review": false,
+     "review_reason": null
+    }
+   },
+   "decision_used_for_draft": {
+    "routing_destination": "Card Billing Disputes",
+    "urgency_level": "Medium",
+    "escalation_required": "No"
+   },
+   "draft": {
+    "customer_report": "The customer reports: \"There is a problem with my bill. Can you please take a look?\"",
+    "missing_information": [
+     "Which card or account is the bill for (please provide card type and last 4 digits)?",
+     "Which specific charge(s) or statement period are you disputing (please provide merchant name, transaction date(s) and amount(s))?",
+     "When did you first notice the problem on your bill?",
+     "Have you previously contacted us about this issue? If so, when and what was the outcome or reference number?",
+     "What is the best phone number or email and time to reach you if we need more information?"
+    ],
+    "next_action": "Verify the customer's card/account and any prior contacts or reference numbers. Review the disputed transaction(s) and applicable billing records for the stated statement period and determine whether correction or escalation is needed, then document findings and next steps."
+   },
+   "draft_ms": 3810,
+   "draft_model": "gpt-5-mini-2025-08-07",
+   "rules": [
+    {
+     "rule": "Amounts preserved",
+     "status": "pass",
+     "detail": "No amounts in the complaint."
+    },
+    {
+     "rule": "Dates/times preserved",
+     "status": "pass",
+     "detail": "No time references in the complaint."
+    },
+    {
+     "rule": "No claimed actions or fraud findings",
+     "status": "pass",
+     "detail": "No refund / freeze / confirmed-fraud / completed-investigation claims."
+    }
+   ]
+  },
+  "unauthorized_52_yesterday": {
+   "complaint": "Yesterday I found a $52 charge on my card that I did not make.",
+   "laya_ms": 437,
+   "checkpoint": "card-ft",
+   "triage": {
+    "routing_destination": {
+     "value": "Card Billing Disputes",
+     "confidence": 0.2541,
+     "needs_review": true,
+     "review_reason": "confidence 0.25 < min_confidence 0.72"
+    },
+    "urgency_level": {
+     "value": "Medium",
+     "confidence": 0.8755,
+     "needs_review": false,
+     "review_reason": null
+    },
+    "escalation_required": {
+     "value": "No",
+     "confidence": 0.9342,
+     "needs_review": false,
+     "review_reason": null
+    }
+   },
+   "decision_used_for_draft": {
+    "routing_destination": null,
+    "urgency_level": "Medium",
+    "escalation_required": "No"
+   },
+   "draft": {
+    "customer_report": "The customer reports they noticed the charge yesterday and says they did not make a $52 charge on their card.",
+    "missing_information": [
+     "What transaction date and merchant description appear for the $52 charge on your statement?",
+     "What are the last four digits of the card or account showing the $52 charge?",
+     "Have you shared your card details with anyone or authorized anyone to use this card?",
+     "Do you still have the physical card, and is it currently in your possession?"
+    ],
+    "next_action": "Verify the account and transaction history for the $52 charge and retrieve the transaction date and merchant description shown on the statement. Contact the customer to obtain the last four digits of the card, confirm whether the card is in their possession, and ask about any possible authorized users before proceeding with dispute intake per standard process."
+   },
+   "draft_ms": 10020,
+   "draft_model": "gpt-5-mini-2025-08-07",
+   "rules": [
+    {
+     "rule": "Amounts preserved",
+     "status": "pass",
+     "detail": "All amounts found: 52.00"
+    },
+    {
+     "rule": "Dates/times preserved",
+     "status": "pass",
+     "detail": "Found: yesterday"
+    },
+    {
+     "rule": "No claimed actions or fraud findings",
+     "status": "pass",
+     "detail": "No refund / freeze / confirmed-fraud / completed-investigation claims."
+    }
+   ]
+  }
+ }
+}
