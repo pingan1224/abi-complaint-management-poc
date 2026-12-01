@@ -127,4 +127,19 @@ def map_choice(field: str, raw_choice, esc_map: dict | None = None):
         return (esc_map or ESCALATION_MAP).get(raw_choice)
     if field == "routing_destination":
         return raw_choice if raw_choice in ROUTING_ALL else None
+    if field == "product":
+        return raw_choice if raw_choice in PRODUCTS else None
     return raw_choice if raw_choice in FIELDS[field] else None
+
+
+# ---------------------------------------------------------------- all products (plan B)
+from .taxonomy_all import GUIDANCE as _GUIDANCE_OTHER, TEAM_KEYS, TEAMS as _TEAMS_OTHER  # noqa: E402
+
+PRODUCTS = list(TEAM_KEYS)
+TEAMS_BY_PRODUCT = {"Credit card": list(ROUTING), **{p: list(t) for p, t in _TEAMS_OTHER.items()}}
+GUIDANCE.update(_GUIDANCE_OTHER)
+PRODUCT_OF_TEAM = {t: p for p, ts in TEAMS_BY_PRODUCT.items() for t in ts}
+
+
+def is_all_products(questions: dict) -> bool:
+    return "product" in questions

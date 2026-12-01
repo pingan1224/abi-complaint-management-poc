@@ -6,4 +6,7 @@ data/
 __pycache__/
 .pytest_cache/
 models/
+*.tar
+*.tar.sha256
 reports/ui_batch/
+scripts/dgx/draft_input*.jsonl

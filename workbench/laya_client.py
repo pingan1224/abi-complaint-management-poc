@@ -128,8 +128,20 @@ def triage(complaint: str, settings: Settings, scope: str = "card") -> dict:
         raise LayaError("Laya returned a non-JSON response.") from e
 
     answers = _answers(raw)
-    esc_map = questions_for(settings, scope)[1]
-    fields = {f: parse_field(f, answers.get(f), settings.laya_min_confidence, esc_map) for f in taxonomy.FIELDS}
+    questions, esc_map = questions_for(settings, scope)
+    mc = settings.laya_min_confidence
+    if taxonomy.is_all_products(questions):
+        # One call answered product and every product's team question; read the team from the
+        # predicted product's question. An uncertain product makes the team uncertain too.
+        product = parse_field("product", answers.get("product"), mc)
+        lean = product["value"] or max(product["probabilities"] or {"Credit card": 1}, key=lambda k: product["probabilities"].get(k, 0))
+        team = parse_field("routing_destination", answers.get(taxonomy.TEAM_KEYS.get(lean, "team_card")), mc)
+        if product["needs_review"] and not team["needs_review"]:
+            team = dict(team, needs_review=True, review_reason="product uncertain")
+        fields = {"product": product, "routing_destination": team,
+                  **{f: parse_field(f, answers.get(f), mc, esc_map) for f in ("urgency_level", "escalation_required")}}
+    else:
+        fields = {f: parse_field(f, answers.get(f), mc, esc_map) for f in taxonomy.FIELDS}
     usage = raw.get("usage") if isinstance(raw.get("usage"), dict) else {}
     routing = raw.get("routing") if isinstance(raw.get("routing"), dict) else {}
     return {

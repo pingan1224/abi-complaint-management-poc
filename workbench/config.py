@@ -24,6 +24,10 @@ def _load_dotenv(path: Path) -> None:
         os.environ.setdefault(key, value)  # real env vars win
 
 
+# A preset (presets/<name>.env, chosen with WORKBENCH_PRESET) picks the drafting model; it is read
+# before .env so it wins over .env, while real environment variables win over both.
+if os.environ.get("WORKBENCH_PRESET"):
+    _load_dotenv(ROOT / "presets" / f"{os.environ['WORKBENCH_PRESET']}.env")
 _load_dotenv(ROOT / ".env")
 
 
@@ -63,6 +67,9 @@ class Settings:
     draft_model: str = field(default_factory=lambda: os.environ.get("DRAFT_MODEL", "gpt-5-mini"))
     draft_reasoning_effort: str = field(default_factory=lambda: os.environ.get("DRAFT_REASONING_EFFORT", "low"))
     draft_base_url: str = field(default_factory=lambda: os.environ.get("DRAFT_BASE_URL", ""))
+    dgx_queue_dir: str = field(default_factory=lambda: os.environ.get("DGX_QUEUE_DIR", "abi-laya-dgx/queue"))
+    draft_prompt: str = field(default_factory=lambda: os.environ.get("DRAFT_PROMPT", ""))
+    draft_rule_retry: bool = field(default_factory=lambda: os.environ.get("DRAFT_RULE_RETRY", "1") != "0")
     draft_timeout: float = field(default_factory=lambda: _float("DRAFT_TIMEOUT", 90))
 
     dataset_dir: str = field(default_factory=lambda: os.environ.get("DATASET_DIR", ""))
@@ -73,6 +80,8 @@ class Settings:
     def draft_api_key(self) -> str | None:
         if self.draft_backend == "openai-responses":
             key = os.environ.get("OPENAI_API_KEY")
+        elif self.draft_backend == "dgx-queue":
+            key = os.environ.get("DRAFT_API_KEY")  # a JupyterHub token; never fall back to the OpenAI key
         else:
             key = os.environ.get("DRAFT_API_KEY") or os.environ.get("OPENAI_API_KEY")
         # Tolerate a key pasted with the placeholder brackets or quotes from the setup instructions.
@@ -88,7 +97,9 @@ class Settings:
             "draft_backend": self.draft_backend,
             "draft_model": self.draft_model,
             "draft_reasoning_effort": self.draft_reasoning_effort if self._uses_reasoning() else None,
-            "draft_base_url": self.draft_base_url or ("https://api.openai.com/v1" if self.draft_backend == "openai-responses" else ""),
+            "draft_base_url": "https://api.openai.com/v1" if self.draft_backend == "openai-responses" else self.draft_base_url,
+            "draft_rule_retry": self.draft_rule_retry,
+            "draft_prompt": self.draft_prompt,
             "draft_api_key_present": bool(self.draft_api_key()),
         }
 
